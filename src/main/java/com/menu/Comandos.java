@@ -1,16 +1,19 @@
 package com.menu;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -20,7 +23,8 @@ public class Comandos {
     public static void registrar() {
         CommandRegistrationCallback.EVENT.register((dispatcher, acceso, entorno) -> dispatcher.register(
                 Commands.literal("menu")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(
+                                new Permission.HasCommandLevel(PermissionLevel.byId(2)))))
                         .then(Commands.literal("crear")
                                 .then(crear("diaria", true))
                                 .then(crear("secundaria", false)))
@@ -29,12 +33,12 @@ public class Comandos {
                                 .then(borrar("secundaria", false)))
                         .then(Commands.literal("receta")
                                 .then(Commands.literal("agregar")
-                                        .then(Commands.argument("nombre", StringArgumentType.greedyString())
+                                        .then(Commands.argument("nombre", StringArgument.greedyString())
                                                 .executes(Comandos::agregarReceta)))
                                 .then(Commands.literal("borrar")
-                                        .then(Commands.argument("numero", IntegerArgumentType.integer(1))
+                                        .then(Commands.argument("numero", IntegerArgument.integer(1, 1000))
                                                 .executes(c -> {
-                                                    int n = IntegerArgumentType.getInteger(c, "numero");
+                                                    int n = IntegerArgument.getInteger(c, "numero");
                                                     if (n > MenuMod.datos.recetas.size()) return avisar(c, "No existe esa receta.");
                                                     MenuMod.datos.recetas.remove(n - 1);
                                                     return guardar(c, "Receta borrada.");
@@ -84,7 +88,7 @@ public class Comandos {
             casillas.add(s.isEmpty() ? "" : id(s));
         }
         MenuMod.datos.recetas.add(new Datos.Receta(
-                StringArgumentType.getString(c, "nombre"), id(resultado), casillas));
+                StringArgument.getString(c, "nombre"), id(resultado), casillas));
         return guardar(c, "Receta agregada.");
     }
 
