@@ -55,24 +55,46 @@ public class PantallaMenu extends Screen {
         return height / 2 - 62 + n * 24 + (n >= 3 ? 14 : 0);
     }
 
+    private static final int ORO = 0xFFFFC94A, CELESTE = 0xFF5FD4F5, BLANCO = 0xFFF2F2F7, GRIS = 0xFF9A9AB0;
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
         int x = width / 2 - 150, y = height / 2 - 100;
-        g.fill(x - 8, y - 8, x + 308, y + 200, 0xE0101018);
+        // Sombra, borde dorado, fondo y encabezado
+        g.fill(x - 6, y - 12, x + 314, y + 210, 0x80000000);
+        g.fill(x - 10, y - 16, x + 310, y + 206, 0xFFB8862B);
+        g.fill(x - 8, y - 14, x + 308, y + 204, 0xFF17172A);
+        g.fill(x - 8, y - 14, x + 308, y - 2, 0xFF2A2A48);
+        // Línea bajo la pestaña elegida
+        int tab = crafteos ? x + 152 : x;
+        g.fill(tab, y + 21, tab + 148, y + 23, ORO);
+        if (!crafteos) {
+            for (int n = 0; n < 6; n++) tarjeta(g, x, fila(n), n < 3 ? ORO : CELESTE);
+        }
         super.extractRenderState(g);
+        g.centeredText(font, Component.literal("✦ MENÚ ✦"), width / 2, y - 12, ORO);
         if (crafteos) {
             dibujarReceta(g);
             return;
         }
-        g.centeredText(font, Component.literal("Diarias"), width / 2, fila(0) - 11, 0xFFFFD050);
-        g.centeredText(font, Component.literal("Secundarias"), width / 2, fila(3) - 11, 0xFF60D0FF);
+        g.text(font, Component.literal("MISIONES DIARIAS"), x, fila(0) - 11, ORO);
+        g.text(font, Component.literal("MISIONES SECUNDARIAS"), x, fila(3) - 11, CELESTE);
         for (int n = 0; n < 6; n++) {
             Datos.Mision m = datos().mision(n);
-            if (m == null) continue;
-            icono(g, m.item(), x, fila(n) + 2);
-            g.centeredText(font, Component.literal(m.texto() + "  (+" + m.premio() + ")"),
-                    x + 126, fila(n) + 6, 0xFFFFFFFF);
+            if (m == null) {
+                g.text(font, Component.literal("Sin misión"), x + 30, fila(n) + 6, 0xFF55556A);
+                continue;
+            }
+            icono(g, m.item(), x + 6, fila(n) + 2);
+            g.text(font, Component.literal(font.plainSubstrByWidth(m.texto(), 196)), x + 30, fila(n) + 2, BLANCO);
+            g.text(font, Component.literal("x" + m.cantidad() + "  •  Premio: " + m.premio()),
+                    x + 30, fila(n) + 11, GRIS);
         }
+    }
+
+    private void tarjeta(GuiGraphicsExtractor g, int x, int y, int color) {
+        g.fill(x, y, x + 300, y + 21, 0xFF23233A);
+        g.fill(x, y, x + 3, y + 21, color);
     }
 
     private Datos datos() {
@@ -81,12 +103,16 @@ public class PantallaMenu extends Screen {
 
     private void dibujarReceta(GuiGraphicsExtractor g) {
         var recetas = datos().recetas;
-        if (recetas.isEmpty()) return;
+        if (recetas.isEmpty()) {
+            g.centeredText(font, Component.literal("Todavía no hay recetas"), width / 2, height / 2, GRIS);
+            return;
+        }
         pagina = Math.floorMod(pagina, recetas.size());
         Datos.Receta r = recetas.get(pagina);
         int x = width / 2 - 60, y = height / 2 - 40;
         g.centeredText(font, Component.literal(r.nombre() + "  " + (pagina + 1) + "/" + recetas.size()),
                 width / 2, y - 20, 0xFFFFD050);
+        g.fill(x - 14, y - 6, x + 124, y + 64, 0xFF23233A);
         for (int i = 0; i < 9; i++) {
             int cx = x + i % 3 * 20, cy = y + i / 3 * 20;
             g.fill(cx, cy, cx + 18, cy + 18, 0xFF555566);
