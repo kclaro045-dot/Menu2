@@ -38,9 +38,9 @@ public class MenuMod implements ModInitializer {
             List<String> hechas = new ArrayList<>(Arrays.asList((guardado == null ? "" : guardado).split(",")));
             hechas.removeIf(c -> c.startsWith("D") && !c.startsWith("D" + dia + ":"));
 
-            Datos hoy = MenuMod.datos.deHoy(dia);
+            Datos hoy = MenuMod.datos;
             int n = accion.mision();
-            if (n >= 0 && n < 6 && !hechas.contains(Datos.clave(hoy.mision(n), n, dia))) {
+            if (n >= 0 && n < 6 && hoy.mision(n) != null && !hechas.contains(Datos.clave(hoy.mision(n), n, dia))) {
                 if (entregar(player, hoy.mision(n))) hechas.add(Datos.clave(hoy.mision(n), n, dia));
             }
             String texto = String.join(",", hechas);

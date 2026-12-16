@@ -26,15 +26,6 @@ public class Datos {
 
     public static Datos porDefecto() {
         Datos d = new Datos();
-        d.diarias.add(new Mision("Juntá 32 troncos de roble", "minecraft:oak_log", 32, 3));
-        d.diarias.add(new Mision("Juntá 64 de piedra labrada", "minecraft:cobblestone", 64, 3));
-        d.diarias.add(new Mision("Entregá 8 panes", "minecraft:bread", 8, 4));
-        d.diarias.add(new Mision("Entregá 16 carbones", "minecraft:coal", 16, 3));
-        d.diarias.add(new Mision("Cosechá 24 de trigo", "minecraft:wheat", 24, 4));
-        d.diarias.add(new Mision("Fundí 8 lingotes de hierro", "minecraft:iron_ingot", 8, 5));
-        d.secundarias.add(new Mision("Conseguí 3 diamantes", "minecraft:diamond", 3, 15));
-        d.secundarias.add(new Mision("Entregá 10 lingotes de oro", "minecraft:gold_ingot", 10, 10));
-        d.secundarias.add(new Mision("Conseguí 4 perlas de ender", "minecraft:ender_pearl", 4, 20));
         String h = "minecraft:iron_ingot";
         d.recetas.add(new Receta("Candado", "candado:candado",
                 List.of("", h, "", h, "", h, h, h, h)));
@@ -58,17 +49,10 @@ public class Datos {
         }
     }
 
-    /** Lo que ve el jugador hoy: 3 diarias (0-2) y 3 secundarias (3-5). */
-    public Datos deHoy(int dia) {
-        Datos hoy = new Datos();
-        for (int n = 0; n < 3; n++) hoy.diarias.add(diarias.get(Math.floorMod(dia + n, diarias.size())));
-        hoy.secundarias = secundarias;
-        hoy.recetas = recetas;
-        return hoy;
-    }
-
+    /** Máximo 3 diarias (0-2) y 3 secundarias (3-5). Devuelve null si el lugar está vacío. */
     public Mision mision(int n) {
-        return n < 3 ? diarias.get(n) : secundarias.get(n - 3);
+        List<Mision> lista = n < 3 ? diarias : secundarias;
+        return n % 3 < lista.size() ? lista.get(n % 3) : null;
     }
 
     /** Si se cambia una misión, se puede volver a completar. */

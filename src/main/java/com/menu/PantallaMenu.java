@@ -37,6 +37,7 @@ public class PantallaMenu extends Screen {
             return;
         }
         for (int n = 0; n < 6; n++) {
+            if (datos().mision(n) == null) continue;
             int numero = n;
             boolean hecha = Arrays.asList(estado.hechas().split(",")).contains(Datos.clave(datos().mision(n), n, estado.dia()));
             Button b = boton(hecha ? "Hecha" : "Entregar", x + 232, fila(n), 68,
@@ -67,6 +68,7 @@ public class PantallaMenu extends Screen {
         g.centeredText(font, Component.literal("Secundarias"), width / 2, fila(3) - 11, 0xFF60D0FF);
         for (int n = 0; n < 6; n++) {
             Datos.Mision m = datos().mision(n);
+            if (m == null) continue;
             icono(g, m.item(), x, fila(n) + 2);
             g.centeredText(font, Component.literal(m.texto() + "  (+" + m.premio() + ")"),
                     x + 126, fila(n) + 6, 0xFFFFFFFF);
