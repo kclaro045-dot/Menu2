@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "menu",
+  "version": "1.0.0",
+  "name": "Menú de misiones",
+  "environment": "*",
+  "entrypoints": { "main": ["com.menu.MenuMod"], "client": ["com.menu.MenuCliente"] },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "26.4", "fabric-api": "*", "java": ">=25" }
+}
